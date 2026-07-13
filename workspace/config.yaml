@@ -1,0 +1,22 @@
+# 默认模型：Qwen3-32B（通过硅基流动 SiliconFlow 的 OpenAI 兼容端点）
+# - key 从环境变量 OPENAI_API_KEY 读取（key_env 只存变量名，真实密钥不落盘于此）
+# - base_url 直接写在 providers.siliconflow 条目里（非密钥，公开的服务端点）
+# - 用 providers: 字典（新格式）而非 custom_providers: 列表（旧格式）：
+#   旧格式在 hermes_cli/runtime_provider.py 里只把 key_env 原样存进结果，
+#   从不调用 os.getenv() 解析成真实 api_key，导致请求缺少 Authorization
+#   header（实测复现：HTTP 401 Missing Authentication header）。
+#   新格式的解析路径在同文件里正确地用 _getenv(key_env) 取值。
+providers:
+  siliconflow:
+    base_url: https://api.siliconflow.cn/v1
+    key_env: OPENAI_API_KEY
+
+model:
+  provider: custom:siliconflow
+  default: Qwen/Qwen3-32B
+
+platforms:
+  api_server:
+    port: 8642
+    enabled: true
+mcp_servers: {}
